@@ -1,0 +1,526 @@
+<!DOCTYPE html><html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nirviasterra — Kalibrator Real-Time</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --text:#111111;
+      --muted:#666666;
+      --card:#f5f5f5;
+      --line:#d9d9d9;
+      --accent:#2f2f2f;
+      --accent2:#555555;
+      --soft:#e8e8e8;
+      --circle: rgba(47,47,47,.45);
+      --shadow: 0 10px 30px rgba(0,0,0,.06);
+    }
+    body.dark{
+      --bg:#0f1115;
+      --text:#f4f4f5;
+      --muted:#a1a1aa;
+      --card:#171923;
+      --line:#2a2f3a;
+      --accent:#f4f4f5;
+      --accent2:#cfcfcf;
+      --soft:#232735;
+      --circle: rgba(244,244,245,.45);
+      --shadow: 0 14px 34px rgba(0,0,0,.28);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      transition: background .2s ease, color .2s ease;
+    }
+    .wrap{
+      max-width:1200px;
+      margin:0 auto;
+      padding:24px;
+      display:grid;
+      gap:18px;
+    }
+    .top{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:18px;
+    }
+    @media (max-width: 920px){
+      .top{grid-template-columns:1fr}
+    }
+    .panel{
+      border:1px solid var(--line);
+      border-radius:24px;
+      background:linear-gradient(180deg, rgba(255,255,255,.96), rgba(250,250,250,.96));
+      box-shadow:var(--shadow);
+      padding:18px;
+      transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    body.dark .panel{
+      background:linear-gradient(180deg, rgba(23,25,35,.96), rgba(19,21,30,.96));
+    }
+    .headline{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap:12px;
+      margin-bottom:12px;
+    }
+    .headActions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    h1,h2,h3,p{margin:0}
+    h1{font-size:1.1rem;font-weight:800;letter-spacing:.2px}
+    .sub{font-size:.9rem;color:var(--muted)}
+    .grid2{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width:720px){
+      .grid2{grid-template-columns:1fr}
+    }
+    .box{
+      background:var(--card);
+      border:1px solid var(--soft);
+      border-radius:18px;
+      padding:14px;
+      min-height:110px;
+      transition: background .2s ease, border-color .2s ease;
+    }
+    .label{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+    .time{font-size:clamp(1.8rem, 4vw, 3.1rem);font-weight:900;line-height:1;letter-spacing:-.04em}
+    .date{margin-top:8px;font-size:1rem;font-weight:600}
+    .tiny{margin-top:6px;font-size:.88rem;color:var(--muted);line-height:1.45}
+    .row{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:10px;
+      align-items:center;
+      margin-top:10px;
+    }
+    .field{
+      width:100%;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:var(--bg);
+      color:var(--text);
+      font-size:1rem;
+      outline:none;
+      transition: border-color .2s ease, background .2s ease, color .2s ease;
+    }
+    .field:focus{border-color:#999}
+    select.field{appearance:auto}
+    .btn{
+      border:1px solid #222;
+      background:#1f1f1f;
+      color:#fff;
+      padding:12px 14px;
+      border-radius:14px;
+      font-weight:700;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    .btn.secondary{
+      background:#fff;
+      color:#111;
+      border-color:var(--line);
+    }
+    body.dark .btn{background:#ececec;color:#111;border-color:#ececec}
+    body.dark .btn.secondary{background:#141820;color:#f4f4f5;border-color:#2a2f3a}
+    .btn:active{transform:translateY(1px)}
+    .kvs{
+      display:grid;
+      gap:10px;
+      margin-top:12px;
+    }
+    .kv{
+      display:grid;
+      grid-template-columns: 160px 1fr;
+      gap:10px;
+      align-items:start;
+      padding:12px 14px;
+      border-radius:16px;
+      background:rgba(250,250,250,.9);
+      border:1px solid var(--soft);
+    }
+    body.dark .kv{background:rgba(255,255,255,.03)}
+    @media (max-width:640px){
+      .kv{grid-template-columns:1fr}
+    }
+    .kv .k{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+    .kv .v{font-size:1rem;font-weight:700;line-height:1.45}
+    .note{font-size:.86rem;color:var(--muted);line-height:1.45}.pill{
+  display:inline-flex;
+  align-items:center;
+  border:1px solid var(--line);
+  background:var(--bg);
+  border-radius:999px;
+  padding:6px 10px;
+  font-size:.82rem;
+  color:var(--accent2);
+  font-weight:700;
+  transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.calendarWrap{
+  display:grid;
+  gap:14px;
+}
+.calHead{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.monthTitle{
+  font-size:1.05rem;
+  font-weight:800;
+}
+.monthMeta{font-size:.88rem;color:var(--muted)}
+.calendar{
+  display:grid;
+  grid-template-columns: repeat(8, minmax(0,1fr));
+  gap:10px;
+}
+@media (max-width:920px){
+  .calendar{grid-template-columns: repeat(4, minmax(0,1fr));}
+}
+@media (max-width:520px){
+  .calendar{grid-template-columns: repeat(2, minmax(0,1fr));}
+}
+.day{
+  position:relative;
+  min-height:76px;
+  border-radius:18px;
+  border:1px solid var(--line);
+  background:var(--bg);
+  padding:10px 10px 9px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  overflow:hidden;
+  transition: background .2s ease, border-color .2s ease;
+}
+.day .n{font-size:1.05rem;font-weight:900;z-index:1}
+.day .m{font-size:.8rem;color:var(--muted);z-index:1}
+.day.current::after{
+  content:"";
+  position:absolute;
+  inset:8px;
+  border:2px solid var(--circle);
+  border-radius:16px;
+  pointer-events:none;
+}
+.day.current .n,
+.day.current .m{position:relative}
+.legend{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  font-size:.86rem;
+  color:var(--muted);
+}
+.dot{width:10px;height:10px;border-radius:999px;border:2px solid var(--circle);display:inline-block;vertical-align:middle;margin-right:6px}
+.footerHint{
+  font-size:.82rem;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="panel">
+      <div class="headline">
+        <div>
+          <h1>Kalibrator Real-Time Nirviasterra</h1>
+          <p class="sub">Waktu RL berjalan langsung, Terrius ikut bergulir secara real-time.</p>
+        </div>
+        <div class="headActions">
+          <div class="pill" id="statusPill">WTU ±0 aktif</div>
+          <button class="btn secondary" id="themeBtn" type="button">Mode gelap</button>
+        </div>
+      </div><div class="top">
+    <div class="panel" style="padding:16px; background:transparent; box-shadow:none;">
+      <div class="grid2">
+        <div class="box">
+          <div class="label">Waktu Real-Time</div>
+          <div class="time" id="realClock">00:00:00</div>
+          <div class="date" id="realDate">—</div>
+          <div class="tiny" id="realZoneLabel">Zona RL: WIB / UTC+7</div>
+        </div>
+        <div class="box">
+          <div class="label">Waktu Terrius</div>
+          <div class="time" id="terrClock">00:00:00</div>
+          <div class="date" id="terrDate">—</div>
+          <div class="tiny" id="terrZoneLabel">WTU Terrius ±0</div>
+        </div>
+      </div>
+
+      <div class="kvs">
+        <div class="kv">
+          <div class="k">Kalibrasi dasar</div>
+          <div class="v">15 Juni 2026 18:00 WIB = Terdie 1 Neomber 1968 00:00:00 WTU ±0</div>
+        </div>
+        <div class="kv">
+          <div class="k">Konversi UTC → ICT Terrius</div>
+          <div class="v">
+            <div class="row" style="margin-top:0">
+              <input class="field" id="utcInput" type="datetime-local" />
+              <button class="btn secondary" id="utcConvertBtn">Konversi</button>
+            </div>
+            <div class="tiny" id="ictOutput">ICT Terrius: —</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel" style="padding:16px; background:transparent; box-shadow:none;">
+      <div class="label">Zona waktu RL</div>
+      <select class="field" id="rlZone"></select>
+      <div style="height:10px"></div>
+      <div class="label">Zona waktu Terrius</div>
+      <select class="field" id="terrZone"></select>
+      <div style="height:10px"></div>
+      <div class="label">Mode</div>
+      <select class="field" id="modeSel">
+        <option value="live">Real-time</option>
+        <option value="freeze">Bekukan ke input UTC</option>
+      </select>
+      <div class="row">
+        <button class="btn" id="syncBtn">Sinkronkan Sekarang</button>
+        <button class="btn secondary" id="jumpAnchorBtn">Ke Patokan</button>
+      </div>
+      <p class="footerHint">Offset zona: UTC-12 s.d. UTC+12.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="panel calendarWrap">
+  <div class="calHead">
+    <div>
+      <div class="monthTitle" id="calTitle">Kalender Terrius</div>
+      <div class="monthMeta" id="calMeta">—</div>
+    </div>
+    <div class="legend"><span><span class="dot"></span> tanggal hari ini</span></div>
+  </div>
+  <div class="calendar" id="calendar"></div>
+</section>
+
+  </div>  <script>
+    const MONTHS = [
+      { name: 'Neomber', days: 33 },
+      { name: 'Flosius', days: 32 },
+      { name: 'Viridesis', days: 33 },
+      { name: 'Pluvias', days: 32 },
+      { name: 'Festium', days: 33 },
+      { name: 'Messius', days: 33 },
+      { name: 'Siccitas', days: 32 },
+      { name: 'Calidius', days: 33 },
+      { name: 'Rubius', days: 32 },
+      { name: 'Autumnia', days: 33 },
+      { name: 'Fructius', days: 33 },
+      { name: 'Nebulis', days: 32 },
+      { name: 'Friga', days: 33 },
+      { name: 'Obscuber', days: 32 },
+      { name: 'Natusis', days: 33 },
+      { name: 'Resurger', days: 33 },
+    ];
+
+    const WEEKDAYS = ['Asterdie','Gaisterdie','Stelldie','Terdie','Iandie','Felidie','Culmidie','Domindie'];
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const HOUR_MS = 60 * 60 * 1000;
+    const RL_TO_RP = 4.3;
+
+    const ANCHOR_RL_UTC_MS = Date.UTC(2026, 5, 15, 11, 0, 0);
+    const ANCHOR_TERRIUS = { year: 1968, month: 1, day: 1 };
+    const ANCHOR_WEEKDAY_INDEX = 3; // Terdie
+
+    const el = (id) => document.getElementById(id);
+
+    function fmt2(n){ return String(Math.floor(Math.abs(n))).padStart(2,'0'); }
+    function zoneLabel(offset){ return offset === 0 ? 'UTC+0 / ±0' : `UTC${offset > 0 ? '+' : ''}${offset}`; }
+    function isLeapYear(y){ return y % 3 === 0; }
+    function monthLength(y,m){ return m === 15 && isLeapYear(y) ? MONTHS[m-1].days + 1 : MONTHS[m-1].days; }
+
+    function buildZones(sel){
+      const items = [];
+      for(let z=-12; z<=12; z++) items.push(z);
+      sel.innerHTML = items.map(z => `<option value="${z}">${zoneLabel(z)}</option>`).join('');
+    }
+
+    function parseLocalToUtcMs(dateStr, timeStr, offsetHours){
+      if(!dateStr || !timeStr || Number.isNaN(Number(offsetHours))) return null;
+      const [y,m,d] = dateStr.split('-').map(Number);
+      const [hh,mm] = timeStr.split(':').map(Number);
+      if([y,m,d,hh,mm].some(Number.isNaN)) return null;
+      return Date.UTC(y, m - 1, d, hh - offsetHours, mm, 0, 0);
+    }
+
+    function terriusYearLength(year){
+      return MONTHS.reduce((sum, m, idx) => sum + (idx === 14 && isLeapYear(year) ? m.days + 1 : m.days), 0);
+    }
+
+    function addTerriusDays(date, deltaDays){
+      let { year, month, day } = date;
+      let delta = deltaDays;
+      while(delta > 0){
+        const dim = monthLength(year, month);
+        const remain = dim - day;
+        if(delta <= remain){ day += delta; delta = 0; break; }
+        delta -= (remain + 1);
+        day = 1; month += 1;
+        if(month > 16){ month = 1; year += 1; }
+      }
+      while(delta < 0){
+        if(-delta < day){ day += delta; delta = 0; break; }
+        delta += day;
+        month -= 1;
+        if(month < 1){ year -= 1; month = 16; }
+        day = monthLength(year, month);
+      }
+      return { year, month, day };
+    }
+
+    function weekdayFromDeltaDays(days){
+      return WEEKDAYS[((ANCHOR_WEEKDAY_INDEX + days) % 8 + 8) % 8];
+    }
+
+    function monthName(m){ return MONTHS[m - 1].name; }
+
+    function formatTerriusDateParts(ms){
+      let wholeDays = Math.trunc(ms / DAY_MS);
+      let rem = ms - wholeDays * DAY_MS;
+      if(rem < 0){ rem += DAY_MS; wholeDays -= 1; }
+      const date = addTerriusDays(ANCHOR_TERRIUS, wholeDays);
+      const t = new Date(rem);
+      const time = { h: t.getUTCHours(), m: t.getUTCMinutes(), s: t.getUTCSeconds(), ms: t.getUTCMilliseconds() };
+      return { wholeDays, rem, date, time };
+    }
+
+    function daysSinceAnchor(date){
+      let days = 0;
+      if(date.year >= ANCHOR_TERRIUS.year){
+        for(let y = ANCHOR_TERRIUS.year; y < date.year; y++) days += terriusYearLength(y);
+      } else {
+        for(let y = date.year; y < ANCHOR_TERRIUS.year; y++) days -= terriusYearLength(y);
+      }
+      for(let m = 1; m < date.month; m++) days += monthLength(date.year, m);
+      days += (date.day - 1);
+      return days;
+    }
+
+    function buildCalendar(activeDate){
+      const calendar = el('calendar');
+      calendar.innerHTML = '';
+      const len = monthLength(activeDate.year, activeDate.month);
+      const currentWeekday = weekdayFromDeltaDays(daysSinceAnchor(activeDate));
+      el('calTitle').textContent = `Bulan ${monthName(activeDate.month)} • Tahun ${activeDate.year} A.C`;
+      el('calMeta').textContent = `${len} hari • ${currentWeekday} hari ini`;
+      for(let d = 1; d <= len; d++){
+        const tile = document.createElement('div');
+        const wd = weekdayFromDeltaDays(daysSinceAnchor({ year: activeDate.year, month: activeDate.month, day: d }));
+        tile.className = 'day' + (d === activeDate.day ? ' current' : '');
+        tile.innerHTML = `<div class="n">${d}</div><div class="m">${wd}</div>`;
+        calendar.appendChild(tile);
+      }
+    }
+
+    function renderFromNow(){
+      const rlZone = Number(el('rlZone').value);
+      const terrZone = Number(el('terrZone').value);
+      const nowUtc = Date.now();
+      const nowRlLocal = new Date(nowUtc + rlZone * HOUR_MS);
+      el('realClock').textContent = `${fmt2(nowRlLocal.getUTCHours())}:${fmt2(nowRlLocal.getUTCMinutes())}:${fmt2(nowRlLocal.getUTCSeconds())}`;
+      el('realDate').textContent = `${nowRlLocal.getUTCFullYear()}-${fmt2(nowRlLocal.getUTCMonth()+1)}-${fmt2(nowRlLocal.getUTCDate())}`;
+      el('realZoneLabel').textContent = `Zona RL: ${zoneLabel(rlZone)}`;
+
+      const deltaRealMs = nowUtc - ANCHOR_RL_UTC_MS;
+      const terriusUniversalMs = deltaRealMs * RL_TO_RP;
+      const terriusLocalMs = terriusUniversalMs + terrZone * HOUR_MS;
+      const terrU = formatTerriusDateParts(terriusUniversalMs);
+      const terrL = formatTerriusDateParts(terriusLocalMs);
+
+      const terrWeekday = weekdayFromDeltaDays(terrL.wholeDays);
+      const terrMonth = monthName(terrL.date.month);
+      el('terrClock').textContent = `${fmt2(terrL.time.h)}:${fmt2(terrL.time.m)}:${fmt2(terrL.time.s)}`;
+      el('terrDate').textContent = `${terrWeekday}, ${terrL.date.day} ${terrMonth} ${terrL.date.year} A.C`;
+      el('terrZoneLabel').textContent = `Terrius ${zoneLabel(terrZone)} • WTU ±0 = ${fmt2(terrU.time.h)}:${fmt2(terrU.time.m)}:${fmt2(terrU.time.s)}`;
+      el('statusPill').textContent = `Live • ${zoneLabel(rlZone)} → Terrius ${zoneLabel(terrZone)}`;
+      buildCalendar(terrL.date);
+    }
+
+    function syncToCurrent(){
+      const rlZone = Number(el('rlZone').value);
+      const now = new Date();
+      const local = new Date(now.getTime() + rlZone * HOUR_MS);
+      el('utcInput').value = `${local.getUTCFullYear()}-${fmt2(local.getUTCMonth()+1)}-${fmt2(local.getUTCDate())}T${fmt2(local.getUTCHours())}:${fmt2(local.getUTCMinutes())}`;
+      el('statusPill').textContent = `Input UTC disinkronkan.`;
+    }
+
+    function jumpAnchor(){
+      el('utcInput').value = '2026-06-15T11:00';
+      convertUtcToTerrius();
+    }
+
+    function convertUtcToTerrius(){
+      const val = el('utcInput').value;
+      if(!val) return;
+      const [datePart, timePart] = val.split('T');
+      const [y,m,d] = datePart.split('-').map(Number);
+      const [hh,mm] = timePart.split(':').map(Number);
+      const utcMs = Date.UTC(y, m - 1, d, hh, mm, 0, 0);
+      const terrZone = Number(el('terrZone').value);
+      const terriusUniversalMs = (utcMs - ANCHOR_RL_UTC_MS) * RL_TO_RP;
+      const terriusLocalMs = terriusUniversalMs + terrZone * HOUR_MS;
+      const terrU = formatTerriusDateParts(terriusUniversalMs);
+      const terrL = formatTerriusDateParts(terriusLocalMs);
+      const terrWeekday = weekdayFromDeltaDays(terrL.wholeDays);
+      el('ictOutput').textContent = `ICT Terrius: ${terrWeekday}, ${terrL.date.day} ${monthName(terrL.date.month)} ${terrL.date.year} A.C ${fmt2(terrL.time.h)}:${fmt2(terrL.time.m)}:${fmt2(terrL.time.s)} | WTU ±0: ${fmt2(terrU.time.h)}:${fmt2(terrU.time.m)}:${fmt2(terrU.time.s)}`;
+    }
+
+    function applyThemeFromStorage(){
+      const saved = localStorage.getItem('nirviasterra-theme') || 'light';
+      document.body.classList.toggle('dark', saved === 'dark');
+      el('themeBtn').textContent = saved === 'dark' ? 'Mode terang' : 'Mode gelap';
+    }
+
+    buildZones(el('rlZone'));
+    buildZones(el('terrZone'));
+    el('rlZone').value = '7';
+    el('terrZone').value = '0';
+    el('modeSel').value = 'live';
+    applyThemeFromStorage();
+
+    el('themeBtn').addEventListener('click', () => {
+      const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+      document.body.classList.toggle('dark', next === 'dark');
+      localStorage.setItem('nirviasterra-theme', next);
+      el('themeBtn').textContent = next === 'dark' ? 'Mode terang' : 'Mode gelap';
+    });
+
+    el('syncBtn').addEventListener('click', syncToCurrent);
+    el('jumpAnchorBtn').addEventListener('click', jumpAnchor);
+    el('utcConvertBtn').addEventListener('click', convertUtcToTerrius);
+    el('rlZone').addEventListener('change', () => { renderFromNow(); syncToCurrent(); convertUtcToTerrius(); });
+    el('terrZone').addEventListener('change', () => { renderFromNow(); convertUtcToTerrius(); });
+    el('modeSel').addEventListener('change', renderFromNow);
+    el('utcInput').addEventListener('change', convertUtcToTerrius);
+
+    el('utcInput').value = '2026-06-15T11:00';
+    convertUtcToTerrius();
+    renderFromNow();
+
+    setInterval(() => {
+      if(el('modeSel').value === 'live') renderFromNow();
+      else convertUtcToTerrius();
+    }, 1000);
+  </script></body>
+</html>
