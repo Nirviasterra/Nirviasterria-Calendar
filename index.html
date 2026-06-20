@@ -483,7 +483,7 @@
       const terrU = formatTerriusDateParts(terriusUniversalMs);
       const terrL = formatTerriusDateParts(terriusLocalMs);
       const terrWeekday = weekdayFromDeltaDays(terrL.wholeDays);
-      el('ictOutput').textContent = `ICT Terrius: ${terrWeekday}, ${terrL.date.day} ${monthName(terrL.date.month)} ${terrL.date.year} A.C ${fmt2(terrL.time.h)}:${fmt2(terrL.time.m)}:${fmt2(terrL.time.s)} | WTU ±0: ${fmt2(terrU.time.h)}:${fmt2(terrU.time.m)}:${fmt2(terrU.time.s)}`;
+      el('ictOutput').textContent = `ICT Terrius: ${terrWeekday}, ${terrL.date.day} ${monthName(terrL.date.month)} ${terrL.date.year} A.C ${fmt2(terrL.time.h)}:${fmt2(terrL.time.m)}:${fmt2(terrL.time.s)} | ICT ±0: ${fmt2(terrU.time.h)}:${fmt2(terrU.time.m)}:${fmt2(terrU.time.s)}`;
     }
 
     function applyThemeFromStorage(){
